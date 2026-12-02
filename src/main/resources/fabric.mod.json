@@ -2,16 +2,12 @@
 	"schemaVersion": 1,
 	"id": "uipots-veindig",
 	"version": "${version}",
-	"name": "uipot's Veindig",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"name": "uipot's VeinDig",
+	"description": "Customizable veinminer. And it's not bad. And digs! I guess?",
 	"authors": [
-		"Me!"
+		"uipotenter"
 	],
-	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
-	},
-	"license": "CC0-1.0",
+	"license": "MIT",
 	"icon": "assets/uipots-veindig/icon.png",
 	"environment": "*",
 	"entrypoints": {
@@ -20,6 +16,9 @@
 		],
 		"client": [
 			"uipot.veindig.client.UipotSVeindigClient"
+		],
+		"modmenu": [
+			"uipot.veindig.client.VeindigModMenu"
 		]
 	},
 	"mixins": [
@@ -34,5 +33,13 @@
 		"minecraft": "~26.3",
 		"java": ">=25",
 		"fabric-api": "*"
+	},
+	"custom": {
+		"modmenu": {
+			"links": {
+				"GitHub": "https://github.com/uipotenter/uipots-veindig",
+				"Website (contact)": "https://uipotenter.pl"
+			}
+		}
 	}
 }
