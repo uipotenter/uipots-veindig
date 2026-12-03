@@ -1,10 +1,15 @@
-# uipot's VeinDig
+<div align="center">
+  <img src="assets/icon.png" alt="Logo" width="110">
+  <h1>uipot's VeinDig</h1>
+  <p><strong>I couldn't find any veinminer that worked for me, so I made my own (and it actually turned out well).</strong></p>
+  <a href="https://modrinth.com/mod/uipots-veindig">
+    <img src="assets/modrinth-available.png" alt="Available also on Modrinth" width="220">
+  </a>
+</div>
 
-**I couldn't find any veinminer that worked for me, so I made my own (and it actually turned out well).**
+---
 
-## ✨ Features ✨
-
-
+<h2 align="center">✨ Features ✨</h2>
 
 - **In-Game Config Screen:** Full configuration GUI accessible via **Mod Menu**.
 - **Balanced & Configurable:**
@@ -13,9 +18,10 @@
   - Allowing (or not) blocks using **Whitelist** and **Blacklist**.
 - **Tool Protection:** Optional **Prevent Tool Break** toggle stops digging right before your tool vanishes from existence.
 - **Custom Dig Highlighting:** Preview every block that will be mined with a customizable outline color (R, G, B sliders in config).
+
 ---
 
-## 📦 Requirements 📦
+<h2 align="center">📦 Requirements 📦</h2>
 
 - **Minecraft:** `26.3`
 - **Mod Loader:** [Fabric Loader](https://fabricmc.net/) (`>= 0.20.1`)
@@ -24,7 +30,7 @@
 
 ---
 
-## ⚙️ Configuration ⚙️
+<h2 align="center">⚙️ Configuration ⚙️</h2>
 
 All settings can be changed in-game through **Mod Menu → uipot's VeinDig → Config**, or by editing `config/uipots-veindig.json`:
 
@@ -37,13 +43,13 @@ All settings can be changed in-game through **Mod Menu → uipot's VeinDig → C
 
 ---
 
-## 🔗 Links & Author 🔗
+<h2 align="center">🔗 Links & Author 🔗</h2>
 
 - **Author:** uipotenter
 - **Website / Contact:** [uipotenter.pl](https://uipotenter.pl)
 
 ---
 
-## 📄 License 📄
+<h2 align="center">📄 License 📄</h2>
 
 This project is licensed under the **MIT License** – see the [LICENSE](LICENSE) file for details.
