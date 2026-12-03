@@ -37,14 +37,13 @@ All settings can be changed in-game through **Mod Menu → uipot's VeinDig → C
 
 ---
 
-## 🔗 Links & Author
+## 🔗 Links & Author 🔗
 
 - **Author:** uipotenter
 - **Website / Contact:** [uipotenter.pl](https://uipotenter.pl)
-- **Source Code:** [GitHub](https://github.com/uipotenter/uipots-veindig)
 
 ---
 
-## 📄 License
+## 📄 License 📄
 
 This project is licensed under the **MIT License** – see the [LICENSE](LICENSE) file for details.
