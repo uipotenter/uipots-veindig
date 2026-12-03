@@ -16,6 +16,7 @@
   - Adjust **Max Blocks** per dig (`1` to `256`).
   - Customize **Durability Multiplier** and **Hunger Multiplier**.
   - Allowing (or not) blocks using **Whitelist** and **Blacklist**.
+- **Empty Hand Option:** Optional **Allow Empty Hand** toggle if you can dig with nothing in your hand.
 - **Tool Protection:** Optional **Prevent Tool Break** toggle stops digging right before your tool vanishes from existence.
 - **Custom Dig Highlighting:** Preview every block that will be mined with a customizable outline color (R, G, B sliders in config).
 
@@ -38,6 +39,7 @@ All settings can be changed in-game through **Mod Menu → uipot's VeinDig → C
 - **Durability Mult:** Multiplier for tool durability consumption (default: `1.0`).
 - **Hunger Mult:** Multiplier for player exhaustion/hunger cost (default: `1.0`).
 - **Prevent Tool Break:** Prevents breaking blocks if your tool only has 1 durability left (default: `ON`).
+- **Allow Empty Hand:** Allows to veinmine without any item in hand (default: `OFF`).
 - **Highlight Red / Green / Blue:** Custom RGB values (`0–255`) for the block outline and action bar counter.
 - **Blacklist / Whitelist:** Comma-separated block IDs (e.g., `minecraft:bedrock, minecraft:spawner`).
 
