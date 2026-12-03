@@ -25,6 +25,7 @@ public class VeindigConfigScreen extends Screen {
     private double durabilityMult;
     private double hungerMult;
     private boolean preventToolBreak;
+    private boolean allowEmptyHand;
     private int red;
     private int green;
     private int blue;
@@ -44,6 +45,7 @@ public class VeindigConfigScreen extends Screen {
         this.durabilityMult = VeindigConfig.INSTANCE.durabilityMultiplier;
         this.hungerMult = VeindigConfig.INSTANCE.hungerMultiplier;
         this.preventToolBreak = VeindigConfig.INSTANCE.preventToolBreak;
+        this.allowEmptyHand = VeindigConfig.INSTANCE.allowEmptyHand;
         this.red = VeindigConfig.INSTANCE.highlightRed;
         this.green = VeindigConfig.INSTANCE.highlightGreen;
         this.blue = VeindigConfig.INSTANCE.highlightBlue;
@@ -61,19 +63,18 @@ public class VeindigConfigScreen extends Screen {
         int h = 20;
         int gap = 24;
 
-        // ikonka 16x16 + tytuł wyśrodkowane razem u góry
+// icon
         int titleWidth = this.font.width(this.title);
         int totalHeaderWidth = 16 + 5 + titleWidth;
         int headerStartX = centerX - totalHeaderWidth / 2;
         this.addRenderableOnly(ImageWidget.texture(16, 16, ICON_TEXTURE, 16, 16));
-        // ustawienie pozycji X i Y dla ikonki (ImageWidget ma setPosition)
         ImageWidget iconWidget = ImageWidget.texture(16, 16, ICON_TEXTURE, 16, 16);
         iconWidget.setPosition(headerStartX, 7);
         this.clearWidgets();
         this.addRenderableOnly(iconWidget);
         this.addRenderableWidget(new StringWidget(headerStartX + 21, 11, titleWidth, 12, this.title, this.font));
 
-        // przewijane opcje
+// scroll
         addScrollable(new IntSlider(centerX - w / 2, y, w, h, "Max Blocks", 1, 256, maxBlocks, val -> maxBlocks = val));
         y += gap;
 
@@ -84,10 +85,19 @@ public class VeindigConfigScreen extends Screen {
         y += gap;
 
         addScrollable(Button.builder(
-                Component.literal("Prevent Tool Break: " + (preventToolBreak ? "ON" : "OFF")),
+             Component.literal("Prevent Tool Break: " + (preventToolBreak ? "ON" : "OFF")),
+             btn -> {
+                 preventToolBreak = !preventToolBreak;
+                 btn.setMessage(Component.literal("Prevent Tool Break: " + (preventToolBreak ? "ON" : "OFF")));
+             }
+        ).bounds(centerX - w / 2, y, w, h).build());
+        y += gap;
+
+        addScrollable(Button.builder(
+                Component.literal("Allow Empty Hand: " + (allowEmptyHand ? "ON" : "OFF")),
                 btn -> {
-                    preventToolBreak = !preventToolBreak;
-                    btn.setMessage(Component.literal("Prevent Tool Break: " + (preventToolBreak ? "ON" : "OFF")));
+                    allowEmptyHand = !allowEmptyHand;
+                    btn.setMessage(Component.literal("Allow Empty Hand: " + (allowEmptyHand ? "ON" : "OFF")));
                 }
         ).bounds(centerX - w / 2, y, w, h).build());
         y += gap + 4;
@@ -101,7 +111,7 @@ public class VeindigConfigScreen extends Screen {
         addScrollable(new IntSlider(centerX - w / 2, y, w, h, "Highlight Blue (B)", 0, 255, blue, val -> blue = val));
         y += gap + 6;
 
-        // blacklist
+// blacklist
         addScrollable(new StringWidget(centerX - w / 2, y, w, 10, Component.literal("Blacklist (comma separated):"), this.font));
         y += 12;
         MultiLineEditBox blacklistBox = MultiLineEditBox.builder()
@@ -113,7 +123,7 @@ public class VeindigConfigScreen extends Screen {
         addScrollable(blacklistBox);
         y += 42;
 
-        // whitelist
+// whitelist
         addScrollable(new StringWidget(centerX - w / 2, y, w, 10, Component.literal("Whitelist (overrides blacklist):"), this.font));
         y += 12;
         MultiLineEditBox whitelistBox = MultiLineEditBox.builder()
@@ -125,18 +135,19 @@ public class VeindigConfigScreen extends Screen {
         addScrollable(whitelistBox);
         y += 42;
 
-        // oblicz maksymalne przewinięcie
+// max scroll
         int visibleBottom = this.height - 34;
         this.maxScroll = Math.max(0, y - visibleBottom);
         this.scrollAmount = Math.clamp(this.scrollAmount, 0.0, this.maxScroll);
         updateScrollPositions();
 
-        // przycisk Done na dole
+// done button
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, btn -> {
             VeindigConfig.INSTANCE.maxBlocks = maxBlocks;
             VeindigConfig.INSTANCE.durabilityMultiplier = durabilityMult;
             VeindigConfig.INSTANCE.hungerMultiplier = hungerMult;
             VeindigConfig.INSTANCE.preventToolBreak = preventToolBreak;
+            VeindigConfig.INSTANCE.allowEmptyHand = allowEmptyHand;
             VeindigConfig.INSTANCE.highlightRed = red;
             VeindigConfig.INSTANCE.highlightGreen = green;
             VeindigConfig.INSTANCE.highlightBlue = blue;

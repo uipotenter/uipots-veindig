@@ -23,6 +23,7 @@ public class VeindigConfig {
     public double durabilityMultiplier = 1.0;
     public double hungerMultiplier = 1.0;
     public boolean preventToolBreak = true;
+    public boolean allowEmptyHand = false;
     public int highlightRed = 255;
     public int highlightGreen = 255;
     public int highlightBlue = 255;

@@ -110,8 +110,8 @@ public class UipotSVeindig implements ModInitializer {
 
 // hand?
             ItemStack heldItem = serverPlayer.getMainHandItem();
-            if (heldItem.isEmpty()) {
-                return;
+             if (heldItem.isEmpty() && !VeindigConfig.INSTANCE.allowEmptyHand) {
+             return;
             }
 
 // bl and wl
@@ -235,8 +235,10 @@ public class UipotSVeindig implements ModInitializer {
         double hungerMult = VeindigConfig.INSTANCE.hungerMultiplier;
         double durabilityMult = VeindigConfig.INSTANCE.durabilityMultiplier;
 
+        boolean startedWithTool = !tool.isEmpty();
+
         for (BlockPos targetPos : toBreak) {
-            if (tool.isEmpty()) break;
+        if (startedWithTool && tool.isEmpty()) break;
 
 // 2 durability - stop
             if (tool.isDamageableItem() && VeindigConfig.INSTANCE.preventToolBreak) {
@@ -257,9 +259,11 @@ public class UipotSVeindig implements ModInitializer {
             BlockEntity blockEntity = level.getBlockEntity(targetPos);
 
 // merge drops
-            List<ItemStack> drops = Block.getDrops(blockState, level, targetPos, blockEntity, player, tool);
-            for (ItemStack drop : drops) {
-                mergeStack(collectedDrops, drop);
+            if (player.hasCorrectToolForDrops(blockState)) {
+                List<ItemStack> drops = Block.getDrops(blockState, level, targetPos, blockEntity, player, tool);
+                for (ItemStack drop : drops) {
+                    mergeStack(collectedDrops, drop);
+                }
             }
             blockState.spawnAfterBreak(level, targetPos, tool, true);
 

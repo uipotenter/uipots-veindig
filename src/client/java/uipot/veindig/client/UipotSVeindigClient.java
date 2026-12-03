@@ -30,7 +30,7 @@ public class UipotSVeindigClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        // keybind
+// keybind
         KeyMapping.Category category = KeyMapping.Category.register(UipotSVeindig.id("main"));
         veindigKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.uipots-veindig.activate",
@@ -38,7 +38,7 @@ public class UipotSVeindigClient implements ClientModInitializer {
                 category
         ));
 
-        // send keybind to server + update action bar counter
+// send keybind to server
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null || client.level == null || client.getConnection() == null) {
                 wasPressed = false;
@@ -55,7 +55,7 @@ public class UipotSVeindigClient implements ClientModInitializer {
             int count = 0;
             if (isPressed
                     && !client.player.isCreative()
-                    && !client.player.getMainHandItem().isEmpty()
+                    && (!client.player.getMainHandItem().isEmpty() || VeindigConfig.INSTANCE.allowEmptyHand)
                     && VeindigConfig.INSTANCE.maxBlocks > 1
                     && client.hitResult instanceof BlockHitResult hitResult
                     && hitResult.getType() == HitResult.Type.BLOCK) {
@@ -83,14 +83,14 @@ public class UipotSVeindigClient implements ClientModInitializer {
             }
         });
 
-        // colored block outline
+// color highlight
         LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, outlineRenderState) -> {
             Minecraft client = Minecraft.getInstance();
             if (client.player == null || client.level == null || !veindigKey.isDown()) {
                 return true;
             }
-            if (client.player.isCreative() || client.player.getMainHandItem().isEmpty()) {
-                return true;
+            if (client.player.isCreative() || (client.player.getMainHandItem().isEmpty() && !VeindigConfig.INSTANCE.allowEmptyHand)) {
+             return true;
             }
             if (!(client.hitResult instanceof BlockHitResult hitResult) || hitResult.getType() != HitResult.Type.BLOCK) {
                 return true;
@@ -113,13 +113,13 @@ public class UipotSVeindigClient implements ClientModInitializer {
             PoseStack poseStack = context.poseStack();
             Vec3 camPos = context.levelState().cameraRenderState.pos;
 
-            // rgb from config
+// rgb from config
             int r = Math.clamp(VeindigConfig.INSTANCE.highlightRed, 0, 255);
             int g = Math.clamp(VeindigConfig.INSTANCE.highlightGreen, 0, 255);
             int b = Math.clamp(VeindigConfig.INSTANCE.highlightBlue, 0, 255);
             int color = (0xFF << 24) | (r << 16) | (g << 8) | b;
 
-            // draw shapes
+// draw shapes
             for (BlockPos pos : blocks) {
                 BlockState state = client.level.getBlockState(pos);
                 VoxelShape shape = state.getShape(client.level, pos);
