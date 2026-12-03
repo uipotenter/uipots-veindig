@@ -24,6 +24,7 @@ public class VeindigConfig {
     public double hungerMultiplier = 1.0;
     public boolean preventToolBreak = true;
     public boolean allowEmptyHand = false;
+    public boolean enableRightClick = true;
     public int highlightRed = 255;
     public int highlightGreen = 255;
     public int highlightBlue = 255;

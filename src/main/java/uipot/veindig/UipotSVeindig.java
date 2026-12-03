@@ -19,7 +19,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -110,8 +112,8 @@ public class UipotSVeindig implements ModInitializer {
 
 // hand?
             ItemStack heldItem = serverPlayer.getMainHandItem();
-             if (heldItem.isEmpty() && !VeindigConfig.INSTANCE.allowEmptyHand) {
-             return;
+            if (heldItem.isEmpty() && !VeindigConfig.INSTANCE.allowEmptyHand) {
+                return;
             }
 
 // bl and wl
@@ -135,6 +137,9 @@ public class UipotSVeindig implements ModInitializer {
 
 // rmb click
         UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
+            if (!VeindigConfig.INSTANCE.enableRightClick) {
+                return InteractionResult.PASS;
+            }
             if (!(world instanceof ServerLevel serverLevel) || !(player instanceof ServerPlayer serverPlayer)) {
                 return InteractionResult.PASS;
             }
@@ -166,9 +171,27 @@ public class UipotSVeindig implements ModInitializer {
 
             CURRENTLY_USING.add(uuid);
             try {
+                double durabilityBuffer = 0.0;
+                double hungerMult = VeindigConfig.INSTANCE.hungerMultiplier;
+                double durabilityMult = VeindigConfig.INSTANCE.durabilityMultiplier;
+
                 for (BlockPos targetPos : neighbors) {
                     BlockState currentState = serverLevel.getBlockState(targetPos);
-                    if (!currentState.is(targetBlock)) continue;
+                    if (!isSameTargetBlock(currentState, targetBlock)) continue;
+
+                    if (!serverPlayer.isCreative() && hungerMult > 0 && serverPlayer.getFoodData().getFoodLevel() <= 0) {
+                        break;
+                    }
+
+                    ItemStack held = serverPlayer.getItemInHand(hand);
+                    boolean isDamageable = !held.isEmpty() && held.isDamageableItem();
+                    int damageBefore = isDamageable ? held.getDamageValue() : 0;
+
+                    if (!serverPlayer.isCreative() && isDamageable && VeindigConfig.INSTANCE.preventToolBreak) {
+                        if (held.getMaxDamage() - damageBefore <= 2) {
+                            break;
+                        }
+                    }
 
                     BlockHitResult subHit = new BlockHitResult(
                             Vec3.atCenterOf(targetPos),
@@ -176,10 +199,62 @@ public class UipotSVeindig implements ModInitializer {
                             targetPos,
                             hitResult.isInside()
                     );
-                    ItemStack held = serverPlayer.getItemInHand(hand);
+
+                    boolean actionConsumed = false;
                     InteractionResult itemRes = currentState.useItemOn(held, serverLevel, serverPlayer, hand, subHit);
-                    if (!itemRes.consumesAction()) {
-                        currentState.useWithoutItem(serverLevel, serverPlayer, subHit);
+                    if (itemRes.consumesAction()) {
+                        actionConsumed = true;
+                    } else {
+                        InteractionResult toolRes = held.useOn(new UseOnContext(serverPlayer, hand, subHit));
+                        if (toolRes.consumesAction()) {
+                            actionConsumed = true;
+                        } else {
+                            InteractionResult emptyRes = currentState.useWithoutItem(serverLevel, serverPlayer, subHit);
+                            if (emptyRes.consumesAction()) {
+                                actionConsumed = true;
+                            }
+                        }
+                    }
+
+                    if (!actionConsumed) {
+                        continue;
+                    }
+
+// food
+                    if (!serverPlayer.isCreative() && hungerMult > 0) {
+                        serverPlayer.causeFoodExhaustion((float) (0.005 * hungerMult));
+                    }
+
+// durability
+                    if (!serverPlayer.isCreative() && isDamageable) {
+                        int damageAfter = held.isEmpty() ? held.getMaxDamage() : held.getDamageValue();
+                        int vanillaDamageTaken = damageAfter - damageBefore;
+
+                        if (vanillaDamageTaken > 0) {
+                            held.setDamageValue(damageBefore);
+
+                            if (durabilityMult > 0) {
+                                durabilityBuffer += durabilityMult;
+                                int damageToApply = (int) durabilityBuffer;
+                                if (damageToApply > 0) {
+                                    durabilityBuffer -= damageToApply;
+                                    int maxDamage = held.getMaxDamage();
+                                    int nextDamage = damageBefore + damageToApply;
+
+                                    if (VeindigConfig.INSTANCE.preventToolBreak && nextDamage >= maxDamage - 2) {
+                                        held.setDamageValue(maxDamage - 2);
+                                        break;
+                                    }
+
+                                    if (nextDamage >= maxDamage) {
+                                        held.hurtAndBreak(damageToApply, serverPlayer, EquipmentSlot.MAINHAND);
+                                        break;
+                                    } else {
+                                        held.setDamageValue(nextDamage);
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             } finally {
@@ -212,7 +287,7 @@ public class UipotSVeindig implements ModInitializer {
                         visited.add(neighbor);
 
                         BlockState neighborState = level.getBlockState(neighbor);
-                        if (neighborState.is(targetBlock)) {
+                        if (isSameTargetBlock(neighborState, targetBlock)) {
                             toBreak.add(neighbor);
                             queue.add(neighbor);
 
@@ -227,6 +302,17 @@ public class UipotSVeindig implements ModInitializer {
         return toBreak;
     }
 
+    public static boolean isSameTargetBlock(BlockState state, Block targetBlock) {
+        if (state.is(targetBlock)) {
+            return true;
+        }
+        boolean targetIsCaveVines = (targetBlock == Blocks.CAVE_VINES || targetBlock == Blocks.CAVE_VINES_PLANT);
+        if (targetIsCaveVines) {
+            return state.is(Blocks.CAVE_VINES) || state.is(Blocks.CAVE_VINES_PLANT);
+        }
+        return false;
+    }
+
     private void mineVein(ServerLevel level, ServerPlayer player, BlockPos origin, Block targetBlock, ItemStack tool, int maxBlocks) {
         List<BlockPos> toBreak = findConnectedBlocks(level, origin, targetBlock, maxBlocks);
         List<ItemStack> collectedDrops = new ArrayList<>();
@@ -238,7 +324,7 @@ public class UipotSVeindig implements ModInitializer {
         boolean startedWithTool = !tool.isEmpty();
 
         for (BlockPos targetPos : toBreak) {
-        if (startedWithTool && tool.isEmpty()) break;
+            if (startedWithTool && tool.isEmpty()) break;
 
 // 2 durability - stop
             if (tool.isDamageableItem() && VeindigConfig.INSTANCE.preventToolBreak) {

@@ -26,6 +26,7 @@ public class VeindigConfigScreen extends Screen {
     private double hungerMult;
     private boolean preventToolBreak;
     private boolean allowEmptyHand;
+    private boolean enableRightClick;
     private int red;
     private int green;
     private int blue;
@@ -46,6 +47,7 @@ public class VeindigConfigScreen extends Screen {
         this.hungerMult = VeindigConfig.INSTANCE.hungerMultiplier;
         this.preventToolBreak = VeindigConfig.INSTANCE.preventToolBreak;
         this.allowEmptyHand = VeindigConfig.INSTANCE.allowEmptyHand;
+        this.enableRightClick = VeindigConfig.INSTANCE.enableRightClick;
         this.red = VeindigConfig.INSTANCE.highlightRed;
         this.green = VeindigConfig.INSTANCE.highlightGreen;
         this.blue = VeindigConfig.INSTANCE.highlightBlue;
@@ -67,12 +69,15 @@ public class VeindigConfigScreen extends Screen {
         int titleWidth = this.font.width(this.title);
         int totalHeaderWidth = 16 + 5 + titleWidth;
         int headerStartX = centerX - totalHeaderWidth / 2;
-        this.addRenderableOnly(ImageWidget.texture(16, 16, ICON_TEXTURE, 16, 16));
         ImageWidget iconWidget = ImageWidget.texture(16, 16, ICON_TEXTURE, 16, 16);
         iconWidget.setPosition(headerStartX, 7);
-        this.clearWidgets();
         this.addRenderableOnly(iconWidget);
         this.addRenderableWidget(new StringWidget(headerStartX + 21, 11, titleWidth, 12, this.title, this.font));
+
+// done button
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, btn -> this.onClose())
+                .bounds(this.width - 68, 5, 60, 20)
+                .build());
 
 // scroll
         addScrollable(new IntSlider(centerX - w / 2, y, w, h, "Max Blocks", 1, 256, maxBlocks, val -> maxBlocks = val));
@@ -98,6 +103,15 @@ public class VeindigConfigScreen extends Screen {
                 btn -> {
                     allowEmptyHand = !allowEmptyHand;
                     btn.setMessage(Component.literal("Allow Empty Hand: " + (allowEmptyHand ? "ON" : "OFF")));
+                }
+        ).bounds(centerX - w / 2, y, w, h).build());
+        y += gap;
+
+        addScrollable(Button.builder(
+                Component.literal("Allow Right-Click Interactions: " + (enableRightClick ? "ON" : "OFF")),
+                btn -> {
+                    enableRightClick = !enableRightClick;
+                    btn.setMessage(Component.literal("Allow Right-Click Interactions: " + (enableRightClick ? "ON" : "OFF")));
                 }
         ).bounds(centerX - w / 2, y, w, h).build());
         y += gap + 4;
@@ -136,26 +150,10 @@ public class VeindigConfigScreen extends Screen {
         y += 42;
 
 // max scroll
-        int visibleBottom = this.height - 34;
+        int visibleBottom = this.height - 10;
         this.maxScroll = Math.max(0, y - visibleBottom);
         this.scrollAmount = Math.clamp(this.scrollAmount, 0.0, this.maxScroll);
         updateScrollPositions();
-
-// done button
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, btn -> {
-            VeindigConfig.INSTANCE.maxBlocks = maxBlocks;
-            VeindigConfig.INSTANCE.durabilityMultiplier = durabilityMult;
-            VeindigConfig.INSTANCE.hungerMultiplier = hungerMult;
-            VeindigConfig.INSTANCE.preventToolBreak = preventToolBreak;
-            VeindigConfig.INSTANCE.allowEmptyHand = allowEmptyHand;
-            VeindigConfig.INSTANCE.highlightRed = red;
-            VeindigConfig.INSTANCE.highlightGreen = green;
-            VeindigConfig.INSTANCE.highlightBlue = blue;
-            VeindigConfig.INSTANCE.blacklist = parseList(blacklistText);
-            VeindigConfig.INSTANCE.whitelist = parseList(whitelistText);
-            VeindigConfig.save();
-            this.onClose();
-        }).bounds(centerX - 100, this.height - 26, 200, 20).build());
     }
 
     private void addScrollable(AbstractWidget widget) {
@@ -165,7 +163,7 @@ public class VeindigConfigScreen extends Screen {
 
     private void updateScrollPositions() {
         int topLimit = 28;
-        int bottomLimit = this.height - 32;
+        int bottomLimit = this.height - 8;
         for (ScrollEntry entry : this.scrollEntries) {
             int newY = entry.baseY - (int) Math.round(this.scrollAmount);
             entry.widget.setY(newY);
@@ -185,6 +183,21 @@ public class VeindigConfigScreen extends Screen {
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
+    private void saveConfig() {
+        VeindigConfig.INSTANCE.maxBlocks = maxBlocks;
+        VeindigConfig.INSTANCE.durabilityMultiplier = durabilityMult;
+        VeindigConfig.INSTANCE.hungerMultiplier = hungerMult;
+        VeindigConfig.INSTANCE.preventToolBreak = preventToolBreak;
+        VeindigConfig.INSTANCE.allowEmptyHand = allowEmptyHand;
+        VeindigConfig.INSTANCE.enableRightClick = enableRightClick;
+        VeindigConfig.INSTANCE.highlightRed = red;
+        VeindigConfig.INSTANCE.highlightGreen = green;
+        VeindigConfig.INSTANCE.highlightBlue = blue;
+        VeindigConfig.INSTANCE.blacklist = parseList(blacklistText);
+        VeindigConfig.INSTANCE.whitelist = parseList(whitelistText);
+        VeindigConfig.save();
+    }
+
     private static List<String> parseList(String raw) {
         List<String> result = new ArrayList<>();
         if (raw == null || raw.isBlank()) return result;
@@ -199,6 +212,7 @@ public class VeindigConfigScreen extends Screen {
 
     @Override
     public void onClose() {
+        saveConfig();
         if (this.minecraft != null) {
             this.minecraft.gui.setScreen(this.parent);
         }
