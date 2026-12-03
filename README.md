@@ -17,6 +17,10 @@
   - Customize **Durability Multiplier** and **Hunger Multiplier**.
   - Allowing (or not) blocks using **Whitelist** and **Blacklist**.
 - **Empty Hand Option:** Optional **Allow Empty Hand** toggle if you can dig with nothing in your hand.
+- **Right Click Interactions:** Allows to use RMB on blocks like (examples):
+  - Sweet Berry Bushes
+  - Dirt-like blocks (with shovel and hoe)
+  - Logs, Wood and Waxed Copper (with axe)
 - **Tool Protection:** Optional **Prevent Tool Break** toggle stops digging right before your tool vanishes from existence.
 - **Custom Dig Highlighting:** Preview every block that will be mined with a customizable outline color (R, G, B sliders in config).
 
@@ -40,6 +44,7 @@ All settings can be changed in-game through **Mod Menu → uipot's VeinDig → C
 - **Hunger Mult:** Multiplier for player exhaustion/hunger cost (default: `1.0`).
 - **Prevent Tool Break:** Prevents breaking blocks if your tool only has 1 durability left (default: `ON`).
 - **Allow Empty Hand:** Allows to veinmine without any item in hand (default: `OFF`).
+- **Allow Right-Click Interactions:** Allows to mass use RMB on some blocks (default: `ON`).
 - **Highlight Red / Green / Blue:** Custom RGB values (`0–255`) for the block outline and action bar counter.
 - **Blacklist / Whitelist:** Comma-separated block IDs (e.g., `minecraft:bedrock, minecraft:spawner`).
 
